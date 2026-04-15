@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.dmis.mapper.GiftMapper">
+
+    <select id="selectAll" resultType="com.dmis.entity.Gift">
+        SELECT * FROM Gift ORDER BY Gift_ID DESC
+    </select>
+
+    <select id="selectById" resultType="com.dmis.entity.Gift">
+        SELECT * FROM Gift WHERE Gift_ID = #{id}
+    </select>
+
+    <select id="selectByCondition" resultType="com.dmis.entity.Gift">
+        SELECT * FROM Gift
+        <where>
+            <if test="giftId != null">
+                AND Gift_ID = #{giftId}
+            </if>
+            <if test="donorId != null">
+                AND Donor_ID = #{donorId}
+            </if>
+            <if test="inventoryId != null">
+                AND Inventory_ID = #{inventoryId}
+            </if>
+        </where>
+        ORDER BY Gift_ID DESC
+    </select>
+
+    <insert id="insert" parameterType="com.dmis.entity.Gift" useGeneratedKeys="true" keyProperty="giftId">
+        INSERT INTO Gift (Inventory_ID, Donor_ID, Gift_Date)
+        VALUES (#{inventoryId}, #{donorId}, #{giftDate})
+    </insert>
+
+    <update id="update" parameterType="com.dmis.entity.Gift">
+        UPDATE Gift
+        SET Inventory_ID = #{inventoryId},
+            Donor_ID = #{donorId},
+            Gift_Date = #{giftDate}
+        WHERE Gift_ID = #{giftId}
+    </update>
+
+    <delete id="delete">
+        DELETE FROM Gift WHERE Gift_ID = #{id}
+    </delete>
+</mapper>

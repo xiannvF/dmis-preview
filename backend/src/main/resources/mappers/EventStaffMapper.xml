@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.dmis.mapper.EventStaffMapper">
+
+    <select id="selectAll" resultType="com.dmis.entity.EventStaff">
+        SELECT * FROM Event_Staff ORDER BY Event_ID DESC, Staff_ID DESC
+    </select>
+
+    <select id="selectById" resultType="com.dmis.entity.EventStaff">
+        SELECT * FROM Event_Staff
+        WHERE Event_ID = #{eventId} AND Staff_ID = #{staffId}
+    </select>
+
+    <select id="selectByCondition" resultType="com.dmis.entity.EventStaff">
+        SELECT * FROM Event_Staff
+        <where>
+            <if test="eventId != null">
+                AND Event_ID = #{eventId}
+            </if>
+            <if test="staffId != null">
+                AND Staff_ID = #{staffId}
+            </if>
+            <if test="role != null and role != ''">
+                AND Role = #{role}
+            </if>
+        </where>
+        ORDER BY Event_ID DESC, Staff_ID DESC
+    </select>
+
+    <insert id="insert" parameterType="com.dmis.entity.EventStaff">
+        INSERT INTO Event_Staff (Event_ID, Staff_ID, Role, Hours)
+        VALUES (#{eventId}, #{staffId}, #{role}, #{hours})
+    </insert>
+
+    <update id="update" parameterType="com.dmis.entity.EventStaff">
+        UPDATE Event_Staff
+        SET Role = #{role},
+            Hours = #{hours}
+        WHERE Event_ID = #{eventId} AND Staff_ID = #{staffId}
+    </update>
+
+    <delete id="delete">
+        DELETE FROM Event_Staff WHERE Event_ID = #{eventId} AND Staff_ID = #{staffId}
+    </delete>
+</mapper>

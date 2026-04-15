@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.dmis.mapper.StaffMapper">
+
+    <select id="selectAll" resultType="com.dmis.entity.Staff">
+        SELECT * FROM Staff ORDER BY Staff_ID DESC
+    </select>
+
+    <select id="selectById" resultType="com.dmis.entity.Staff">
+        SELECT * FROM Staff WHERE Staff_ID = #{id}
+    </select>
+
+    <select id="selectByCondition" resultType="com.dmis.entity.Staff">
+        SELECT * FROM Staff
+        <where>
+            <if test="staffId != null">
+                AND Staff_ID = #{staffId}
+            </if>
+            <if test="donorId != null">
+                AND Donor_ID = #{donorId}
+            </if>
+            <if test="email != null and email != ''">
+                AND Email = #{email}
+            </if>
+            <if test="role != null and role != ''">
+                AND Role = #{role}
+            </if>
+            <if test="staffType != null and staffType != ''">
+                AND Staff_Type = #{staffType}
+            </if>
+        </where>
+        ORDER BY Staff_ID DESC
+    </select>
+
+    <insert id="insert" parameterType="com.dmis.entity.Staff" useGeneratedKeys="true" keyProperty="staffId">
+        INSERT INTO Staff (Donor_ID, First_Name, Last_Name, Country, Location, City, Schedule, Phone_Number, Email, Staff_Type, Role, Birth_date, Gender)
+        VALUES (#{donorId}, #{firstName}, #{lastName}, #{country}, #{location}, #{city}, #{schedule}, #{phoneNumber}, #{email}, #{staffType}, #{role}, #{birthDate}, #{gender})
+    </insert>
+
+    <update id="update" parameterType="com.dmis.entity.Staff">
+        UPDATE Staff
+        SET Donor_ID = #{donorId},
+            First_Name = #{firstName},
+            Last_Name = #{lastName},
+            Country = #{country},
+            Location = #{location},
+            City = #{city},
+            Schedule = #{schedule},
+            Phone_Number = #{phoneNumber},
+            Email = #{email},
+            Staff_Type = #{staffType},
+            Role = #{role},
+            Birth_date = #{birthDate},
+            Gender = #{gender}
+        WHERE Staff_ID = #{staffId}
+    </update>
+
+    <delete id="delete">
+        DELETE FROM Staff WHERE Staff_ID = #{id}
+    </delete>
+</mapper>

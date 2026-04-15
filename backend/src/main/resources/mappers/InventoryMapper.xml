@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.dmis.mapper.InventoryMapper">
+
+    <select id="selectAll" resultType="com.dmis.entity.Inventory">
+        SELECT * FROM Inventory ORDER BY Inventory_ID DESC
+    </select>
+
+    <select id="selectById" resultType="com.dmis.entity.Inventory">
+        SELECT * FROM Inventory WHERE Inventory_ID = #{id}
+    </select>
+
+    <select id="selectByCondition" resultType="com.dmis.entity.Inventory">
+        SELECT * FROM Inventory
+        <where>
+            <if test="inventoryId != null">
+                AND Inventory_ID = #{inventoryId}
+            </if>
+            <if test="supplierId != null">
+                AND Supplier_ID = #{supplierId}
+            </if>
+            <if test="itemName != null and itemName != ''">
+                AND Item_Name LIKE CONCAT('%', #{itemName}, '%')
+            </if>
+        </where>
+        ORDER BY Inventory_ID DESC
+    </select>
+
+    <insert id="insert" parameterType="com.dmis.entity.Inventory" useGeneratedKeys="true" keyProperty="inventoryId">
+        INSERT INTO Inventory (Supplier_ID, Item_Name, Quantity_In_Stock, Unit_Value)
+        VALUES (#{supplierId}, #{itemName}, #{quantityInStock}, #{unitValue})
+    </insert>
+
+    <update id="update" parameterType="com.dmis.entity.Inventory">
+        UPDATE Inventory
+        SET Supplier_ID = #{supplierId},
+            Item_Name = #{itemName},
+            Quantity_In_Stock = #{quantityInStock},
+            Unit_Value = #{unitValue}
+        WHERE Inventory_ID = #{inventoryId}
+    </update>
+
+    <delete id="delete">
+        DELETE FROM Inventory WHERE Inventory_ID = #{id}
+    </delete>
+</mapper>

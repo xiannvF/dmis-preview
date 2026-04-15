@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.dmis.mapper.StaffSupplierWorkMapper">
+
+    <select id="selectAll" resultType="com.dmis.entity.StaffSupplierWork">
+        SELECT * FROM Staff_Supplier_Work ORDER BY Staff_ID DESC, Supplier_ID DESC
+    </select>
+
+    <select id="selectById" resultType="com.dmis.entity.StaffSupplierWork">
+        SELECT * FROM Staff_Supplier_Work
+        WHERE Staff_ID = #{staffId} AND Supplier_ID = #{supplierId}
+    </select>
+
+    <select id="selectByCondition" resultType="com.dmis.entity.StaffSupplierWork">
+        SELECT * FROM Staff_Supplier_Work
+        <where>
+            <if test="staffId != null">
+                AND Staff_ID = #{staffId}
+            </if>
+            <if test="supplierId != null">
+                AND Supplier_ID = #{supplierId}
+            </if>
+        </where>
+        ORDER BY Staff_ID DESC, Supplier_ID DESC
+    </select>
+
+    <insert id="insert" parameterType="com.dmis.entity.StaffSupplierWork">
+        INSERT INTO Staff_Supplier_Work (Staff_ID, Supplier_ID)
+        VALUES (#{staffId}, #{supplierId})
+    </insert>
+
+    <delete id="delete">
+        DELETE FROM Staff_Supplier_Work
+        WHERE Staff_ID = #{staffId} AND Supplier_ID = #{supplierId}
+    </delete>
+
+    <delete id="deleteByStaffId">
+        DELETE FROM Staff_Supplier_Work
+        WHERE Staff_ID = #{staffId}
+    </delete>
+</mapper>

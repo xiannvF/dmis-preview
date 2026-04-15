@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.dmis.mapper.DonorMapper">
+
+    <select id="selectAll" resultType="com.dmis.entity.Donor">
+        SELECT * FROM Donor ORDER BY Donor_ID ASC
+    </select>
+
+    <select id="selectById" resultType="com.dmis.entity.Donor">
+        SELECT * FROM Donor WHERE Donor_ID = #{id}
+    </select>
+
+    <select id="selectByCondition" resultType="com.dmis.entity.Donor">
+        SELECT * FROM Donor
+        <where>
+            <if test="donorId != null">
+                AND Donor_ID = #{donorId}
+            </if>
+            <if test="email != null and email != ''">
+                AND Email = #{email}
+            </if>
+            <if test="firstName != null and firstName != ''">
+                AND First_Name LIKE CONCAT('%', #{firstName}, '%')
+            </if>
+            <if test="lastName != null and lastName != ''">
+                AND Last_Name LIKE CONCAT('%', #{lastName}, '%')
+            </if>
+            <if test="married != null">
+                AND Married = #{married}
+            </if>
+            <if test="spouseDonorId != null">
+                AND Spouse_Donor_ID = #{spouseDonorId}
+            </if>
+            <if test="hasChildren != null">
+                AND Has_Children = #{hasChildren}
+            </if>
+        </where>
+        ORDER BY Donor_ID ASC
+    </select>
+
+    <insert id="insert" parameterType="com.dmis.entity.Donor" useGeneratedKeys="true" keyProperty="donorId">
+        INSERT INTO Donor (First_Name, Last_Name, Married, Spouse_Donor_ID, Has_Children, Birth_date, Country, Location, City, Gender, Phone_Number, Email)
+        VALUES (
+            #{firstName},
+            #{lastName},
+            IFNULL(#{married}, FALSE),
+            CASE WHEN IFNULL(#{married}, FALSE) THEN #{spouseDonorId} ELSE NULL END,
+            IFNULL(#{hasChildren}, FALSE),
+            #{birthDate},
+            #{country},
+            #{location},
+            #{city},
+            #{gender},
+            #{phoneNumber},
+            #{email}
+        )
+    </insert>
+
+    <update id="update" parameterType="com.dmis.entity.Donor">
+        UPDATE Donor
+        SET First_Name = #{firstName},
+            Last_Name = #{lastName},
+            Married = IFNULL(#{married}, FALSE),
+            Spouse_Donor_ID = CASE WHEN IFNULL(#{married}, FALSE) THEN #{spouseDonorId} ELSE NULL END,
+            Has_Children = IFNULL(#{hasChildren}, FALSE),
+            Birth_date = #{birthDate},
+            Country = #{country},
+            Location = #{location},
+            City = #{city},
+            Gender = #{gender},
+            Phone_Number = #{phoneNumber},
+            Email = #{email}
+        WHERE Donor_ID = #{donorId}
+    </update>
+
+    <delete id="delete">
+        DELETE FROM Donor WHERE Donor_ID = #{id}
+    </delete>
+</mapper>

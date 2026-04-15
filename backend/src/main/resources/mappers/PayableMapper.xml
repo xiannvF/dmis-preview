@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.dmis.mapper.PayableMapper">
+
+    <select id="selectAll" resultType="com.dmis.entity.Payable">
+        SELECT * FROM Payable ORDER BY Payable_ID DESC
+    </select>
+
+    <select id="selectById" resultType="com.dmis.entity.Payable">
+        SELECT * FROM Payable WHERE Payable_ID = #{id}
+    </select>
+
+    <select id="selectByCondition" resultType="com.dmis.entity.Payable">
+        SELECT * FROM Payable
+        <where>
+            <if test="payableId != null">
+                AND Payable_ID = #{payableId}
+            </if>
+            <if test="staffId != null">
+                AND Staff_ID = #{staffId}
+            </if>
+            <if test="supplierId != null">
+                AND Supplier_ID = #{supplierId}
+            </if>
+            <if test="status != null and status != ''">
+                AND Status = #{status}
+            </if>
+        </where>
+        ORDER BY Payable_ID DESC
+    </select>
+
+    <insert id="insert" parameterType="com.dmis.entity.Payable" useGeneratedKeys="true" keyProperty="payableId">
+        INSERT INTO Payable (Staff_ID, Supplier_ID, Amount_Due, Due_Date, Status, Date_Issued)
+        VALUES (#{staffId}, #{supplierId}, #{amountDue}, #{dueDate}, #{status}, #{dateIssued})
+    </insert>
+
+    <update id="update" parameterType="com.dmis.entity.Payable">
+        UPDATE Payable
+        SET Staff_ID = #{staffId},
+            Supplier_ID = #{supplierId},
+            Amount_Due = #{amountDue},
+            Due_Date = #{dueDate},
+            Status = #{status},
+            Date_Issued = #{dateIssued}
+        WHERE Payable_ID = #{payableId}
+    </update>
+
+    <delete id="delete">
+        DELETE FROM Payable WHERE Payable_ID = #{id}
+    </delete>
+</mapper>

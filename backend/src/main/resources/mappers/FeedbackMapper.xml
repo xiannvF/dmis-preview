@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.dmis.mapper.FeedbackMapper">
+
+    <select id="selectAll" resultType="com.dmis.entity.Feedback">
+        SELECT * FROM Feedback ORDER BY Feedback_ID DESC
+    </select>
+
+    <select id="selectById" resultType="com.dmis.entity.Feedback">
+        SELECT * FROM Feedback WHERE Feedback_ID = #{id}
+    </select>
+
+    <select id="selectByCondition" resultType="com.dmis.entity.Feedback">
+        SELECT * FROM Feedback
+        <where>
+            <if test="feedbackId != null">
+                AND Feedback_ID = #{feedbackId}
+            </if>
+            <if test="donorId != null">
+                AND Donor_ID = #{donorId}
+            </if>
+            <if test="feedbackContent != null and feedbackContent != ''">
+                AND Feedback_Content LIKE CONCAT('%', #{feedbackContent}, '%')
+            </if>
+        </where>
+        ORDER BY Feedback_ID DESC
+    </select>
+
+    <insert id="insert" parameterType="com.dmis.entity.Feedback" useGeneratedKeys="true" keyProperty="feedbackId">
+        INSERT INTO Feedback (Donor_ID, Feedback_Date, Feedback_Content)
+        VALUES (#{donorId}, #{feedbackDate}, #{feedbackContent})
+    </insert>
+
+    <update id="update" parameterType="com.dmis.entity.Feedback">
+        UPDATE Feedback
+        SET Donor_ID = #{donorId},
+            Feedback_Date = #{feedbackDate},
+            Feedback_Content = #{feedbackContent}
+        WHERE Feedback_ID = #{feedbackId}
+    </update>
+
+    <delete id="delete">
+        DELETE FROM Feedback WHERE Feedback_ID = #{id}
+    </delete>
+</mapper>

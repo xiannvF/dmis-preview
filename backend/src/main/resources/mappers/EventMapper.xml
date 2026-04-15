@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.dmis.mapper.EventMapper">
+
+    <select id="selectAll" resultType="com.dmis.entity.Event">
+        SELECT * FROM Event ORDER BY Event_ID DESC
+    </select>
+
+    <select id="selectById" resultType="com.dmis.entity.Event">
+        SELECT * FROM Event WHERE Event_ID = #{id}
+    </select>
+
+    <select id="selectByCondition" resultType="com.dmis.entity.Event">
+        SELECT * FROM Event
+        <where>
+            <if test="eventId != null">
+                AND Event_ID = #{eventId}
+            </if>
+            <if test="eventName != null and eventName != ''">
+                AND Event_Name LIKE CONCAT('%', #{eventName}, '%')
+            </if>
+            <if test="city != null and city != ''">
+                AND City = #{city}
+            </if>
+        </where>
+        ORDER BY Event_ID DESC
+    </select>
+
+    <insert id="insert" parameterType="com.dmis.entity.Event" useGeneratedKeys="true" keyProperty="eventId">
+        INSERT INTO Event (Event_Name, Date, Country, Location, City)
+        VALUES (#{eventName}, #{date}, #{country}, #{location}, #{city})
+    </insert>
+
+    <update id="update" parameterType="com.dmis.entity.Event">
+        UPDATE Event
+        SET Event_Name = #{eventName},
+            Date = #{date},
+            Country = #{country},
+            Location = #{location},
+            City = #{city}
+        WHERE Event_ID = #{eventId}
+    </update>
+
+    <delete id="delete">
+        DELETE FROM Event WHERE Event_ID = #{id}
+    </delete>
+</mapper>

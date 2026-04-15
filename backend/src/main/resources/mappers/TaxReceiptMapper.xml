@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.dmis.mapper.TaxReceiptMapper">
+
+    <select id="selectAll" resultType="com.dmis.entity.TaxReceipt">
+        SELECT * FROM Tax_Receipt ORDER BY Receipt_ID DESC
+    </select>
+
+    <select id="selectById" resultType="com.dmis.entity.TaxReceipt">
+        SELECT * FROM Tax_Receipt WHERE Receipt_ID = #{id}
+    </select>
+
+    <select id="selectByCondition" resultType="com.dmis.entity.TaxReceipt">
+        SELECT * FROM Tax_Receipt
+        <where>
+            <if test="receiptId != null">
+                AND Receipt_ID = #{receiptId}
+            </if>
+            <if test="receivableId != null">
+                AND Receivable_ID = #{receivableId}
+            </if>
+        </where>
+        ORDER BY Receipt_ID DESC
+    </select>
+
+    <insert id="insert" parameterType="com.dmis.entity.TaxReceipt" useGeneratedKeys="true" keyProperty="receiptId">
+        INSERT INTO Tax_Receipt (Receivable_ID, Issue_Date)
+        VALUES (#{receivableId}, #{issueDate})
+    </insert>
+
+    <update id="update" parameterType="com.dmis.entity.TaxReceipt">
+        UPDATE Tax_Receipt
+        SET Receivable_ID = #{receivableId},
+            Issue_Date = #{issueDate}
+        WHERE Receipt_ID = #{receiptId}
+    </update>
+
+    <delete id="delete">
+        DELETE FROM Tax_Receipt WHERE Receipt_ID = #{id}
+    </delete>
+</mapper>

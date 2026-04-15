@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.dmis.mapper.ReceivableMapper">
+
+    <select id="selectAll" resultType="com.dmis.entity.Receivable">
+        SELECT * FROM Receivable ORDER BY Receivable_ID DESC
+    </select>
+
+    <select id="selectById" resultType="com.dmis.entity.Receivable">
+        SELECT * FROM Receivable WHERE Receivable_ID = #{id}
+    </select>
+
+    <select id="selectByCondition" resultType="com.dmis.entity.Receivable">
+        SELECT * FROM Receivable
+        <where>
+            <if test="receivableId != null">
+                AND Receivable_ID = #{receivableId}
+            </if>
+            <if test="donorId != null">
+                AND Donor_ID = #{donorId}
+            </if>
+            <if test="receivableType != null and receivableType != ''">
+                AND Receivable_Type = #{receivableType}
+            </if>
+        </where>
+        ORDER BY Receivable_ID DESC
+    </select>
+
+    <insert id="insert" parameterType="com.dmis.entity.Receivable" useGeneratedKeys="true" keyProperty="receivableId">
+        INSERT INTO Receivable (Donor_ID, Amount_Due, Due_Date, Receivable_Type)
+        VALUES (#{donorId}, #{amountDue}, #{dueDate}, #{receivableType})
+    </insert>
+
+    <update id="update" parameterType="com.dmis.entity.Receivable">
+        UPDATE Receivable
+        SET Donor_ID = #{donorId},
+            Amount_Due = #{amountDue},
+            Due_Date = #{dueDate},
+            Receivable_Type = #{receivableType}
+        WHERE Receivable_ID = #{receivableId}
+    </update>
+
+    <delete id="delete">
+        DELETE FROM Receivable WHERE Receivable_ID = #{id}
+    </delete>
+</mapper>

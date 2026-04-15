@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.dmis.mapper.SupplierMapper">
+
+    <select id="selectAll" resultType="com.dmis.entity.Supplier">
+        SELECT * FROM Supplier ORDER BY Supplier_ID DESC
+    </select>
+
+    <select id="selectById" resultType="com.dmis.entity.Supplier">
+        SELECT * FROM Supplier WHERE Supplier_ID = #{id}
+    </select>
+
+    <select id="selectByCondition" resultType="com.dmis.entity.Supplier">
+        SELECT * FROM Supplier
+        <where>
+            <if test="supplierId != null">
+                AND Supplier_ID = #{supplierId}
+            </if>
+            <if test="donorId != null">
+                AND Donor_ID = #{donorId}
+            </if>
+            <if test="supplierName != null and supplierName != ''">
+                AND Supplier_Name LIKE CONCAT('%', #{supplierName}, '%')
+            </if>
+            <if test="email != null and email != ''">
+                AND Email = #{email}
+            </if>
+        </where>
+        ORDER BY Supplier_ID DESC
+    </select>
+
+    <insert id="insert" parameterType="com.dmis.entity.Supplier" useGeneratedKeys="true" keyProperty="supplierId">
+        INSERT INTO Supplier (Donor_ID, Supplier_Name, Phone_Number, Email, Country, Location, City)
+        VALUES (#{donorId}, #{supplierName}, #{phoneNumber}, #{email}, #{country}, #{location}, #{city})
+    </insert>
+
+    <update id="update" parameterType="com.dmis.entity.Supplier">
+        UPDATE Supplier
+        SET Donor_ID = #{donorId},
+            Supplier_Name = #{supplierName},
+            Phone_Number = #{phoneNumber},
+            Email = #{email},
+            Country = #{country},
+            Location = #{location},
+            City = #{city}
+        WHERE Supplier_ID = #{supplierId}
+    </update>
+
+    <delete id="delete">
+        DELETE FROM Supplier WHERE Supplier_ID = #{id}
+    </delete>
+</mapper>

@@ -1,0 +1,5 @@
+ALTER TABLE Donor
+    ADD COLUMN Married BOOLEAN NOT NULL DEFAULT FALSE AFTER Last_Name,
+    ADD COLUMN Spouse_Donor_ID INT NULL AFTER Married,
+    ADD CONSTRAINT fk_donor_spouse
+        FOREIGN KEY (Spouse_Donor_ID) REFERENCES Donor(Donor_ID) ON DELETE SET NULL;

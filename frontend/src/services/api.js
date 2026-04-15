@@ -1,6 +1,21 @@
 import axios from 'axios';
+import donorsSeed from '../data/donors.json';
+import giftsSeed from '../data/gifts.json';
+import inventorySeed from '../data/inventory.json';
+import feedbackSeed from '../data/feedback.json';
+import suppliersSeed from '../data/suppliers.json';
+import receivablesSeed from '../data/receivables.json';
+import taxReceiptsSeed from '../data/tax-receipts.json';
+import eventsSeed from '../data/events.json';
+import eventStaffSeed from '../data/event-staff.json';
+import staffSeed from '../data/staff.json';
+import staffSupplierWorkSeed from '../data/staff-supplier-work.json';
+import payablesSeed from '../data/payables.json';
 
-// Create axios instance with base URL
+const useDemoApi =
+  import.meta.env.VITE_USE_DEMO_API === 'true' ||
+  (typeof window !== 'undefined' && window.location.hostname.endsWith('github.io'));
+
 const api = axios.create({
   baseURL: import.meta.env.VITE_API_BASE_URL || '/api',
   timeout: 10000,
@@ -10,156 +25,212 @@ const api = axios.create({
   }
 });
 
-// Request interceptor
 api.interceptors.request.use(
   (config) => {
     config.headers.Authorization = 'Basic ' + btoa('admin:admin');
     return config;
   },
-  (error) => {
-    return Promise.reject(error);
-  }
+  (error) => Promise.reject(error)
 );
 
-// Response interceptor
 api.interceptors.response.use(
-  response => {
-    return response.data;
-  },
-  error => {
-    // Handle error responses
-    if (error.response) {
-      // Server responded with an error status
-      console.error('API Error:', error.response.data);
-    } else if (error.request) {
-      // Request was made but no response
-      console.error('Network Error:', error.request);
-    } else {
-      // Error in request setup
-      console.error('Error:', error.message);
-    }
-    return Promise.reject(error);
-  }
+  (response) => response.data,
+  (error) => Promise.reject(error)
 );
 
-// API endpoints
-export const authAPI = {
-  login: (credentials) => api.post('/auth/login', credentials),
-  register: (userData) => api.post('/auth/register', userData),
-  logout: () => api.post('/auth/logout')
+const demoConfig = {
+  donors: { storageKey: 'demo-donors', seed: donorsSeed, idField: 'donorId' },
+  gifts: { storageKey: 'demo-gifts', seed: giftsSeed, idField: 'giftId' },
+  inventory: { storageKey: 'demo-inventory', seed: inventorySeed, idField: 'inventoryId' },
+  feedback: { storageKey: 'demo-feedback', seed: feedbackSeed, idField: 'feedbackId' },
+  suppliers: { storageKey: 'demo-suppliers', seed: suppliersSeed, idField: 'supplierId' },
+  receivables: { storageKey: 'demo-receivables', seed: receivablesSeed, idField: 'receivableId' },
+  'tax-receipts': { storageKey: 'demo-tax-receipts', seed: taxReceiptsSeed, idField: 'receiptId' },
+  events: { storageKey: 'demo-events', seed: eventsSeed, idField: 'eventId' },
+  'event-staff': { storageKey: 'demo-event-staff', seed: eventStaffSeed, idField: ['eventId', 'staffId'] },
+  staff: { storageKey: 'demo-staff', seed: staffSeed, idField: 'staffId' },
+  'staff-supplier-work': { storageKey: 'demo-staff-supplier-work', seed: staffSupplierWorkSeed, idField: ['staffId', 'supplierId'] },
+  payables: { storageKey: 'demo-payables', seed: payablesSeed, idField: 'payableId' }
 };
 
-export const donorAPI = {
-  getAll: () => api.get('/donors'),
-  getById: (id) => api.get(`/donors/${id}`),
-  search: (condition) => api.post('/donors/search', condition),
-  create: (donor) => api.post('/donors', donor),
-  update: (donor) => api.put('/donors', donor),
-  delete: (id) => api.delete(`/donors/${id}`)
+const clone = (value) => JSON.parse(JSON.stringify(value));
+
+const readCollection = (key) => {
+  const config = demoConfig[key];
+  if (!config) {
+    return [];
+  }
+
+  const saved = localStorage.getItem(config.storageKey);
+  if (!saved) {
+    const initial = clone(config.seed);
+    localStorage.setItem(config.storageKey, JSON.stringify(initial));
+    return initial;
+  }
+
+  try {
+    return JSON.parse(saved);
+  } catch (error) {
+    const fallback = clone(config.seed);
+    localStorage.setItem(config.storageKey, JSON.stringify(fallback));
+    return fallback;
+  }
 };
 
-export const giftAPI = {
-  getAll: () => api.get('/gifts'),
-  getById: (id) => api.get(`/gifts/${id}`),
-  search: (condition) => api.post('/gifts/search', condition),
-  create: (gift) => api.post('/gifts', gift),
-  update: (gift) => api.put('/gifts', gift),
-  delete: (id) => api.delete(`/gifts/${id}`)
+const writeCollection = (key, items) => {
+  const config = demoConfig[key];
+  localStorage.setItem(config.storageKey, JSON.stringify(items));
+  return clone(items);
 };
 
-export const inventoryAPI = {
-  getAll: () => api.get('/inventory'),
-  getById: (id) => api.get(`/inventory/${id}`),
-  search: (condition) => api.post('/inventory/search', condition),
-  create: (inventory) => api.post('/inventory', inventory),
-  update: (inventory) => api.put('/inventory', inventory),
-  delete: (id) => api.delete(`/inventory/${id}`)
+const matchesCondition = (item, condition = {}) =>
+  Object.entries(condition).every(([field, expected]) => {
+    if (expected === '' || expected === null || typeof expected === 'undefined') {
+      return true;
+    }
+    const actual = item?.[field];
+    return String(actual ?? '').toLowerCase().includes(String(expected).toLowerCase());
+  });
+
+const nextId = (items, idField) =>
+  items.reduce((max, item) => Math.max(max, Number(item?.[idField] || 0)), 0) + 1;
+
+const createDemoEntityApi = (key) => {
+  const config = demoConfig[key];
+
+  const findIndex = (items, value) => {
+    if (Array.isArray(config.idField)) {
+      return items.findIndex((item) =>
+        config.idField.every((field) => String(item[field]) === String(value[field]))
+      );
+    }
+    return items.findIndex((item) => String(item[config.idField]) === String(value));
+  };
+
+  const getIdObject = (payload) => {
+    if (Array.isArray(config.idField)) {
+      return config.idField.reduce((acc, field) => {
+        acc[field] = payload[field];
+        return acc;
+      }, {});
+    }
+    return payload[config.idField];
+  };
+
+  return {
+    getAll: async () => clone(readCollection(key)),
+    getById: async (id) => {
+      const items = readCollection(key);
+      const index = findIndex(items, id);
+      return index >= 0 ? clone(items[index]) : null;
+    },
+    search: async (condition) => clone(readCollection(key).filter((item) => matchesCondition(item, condition))),
+    create: async (payload) => {
+      const items = readCollection(key);
+      const nextPayload = clone(payload);
+
+      if (!Array.isArray(config.idField) && !nextPayload[config.idField]) {
+        nextPayload[config.idField] = nextId(items, config.idField);
+      }
+
+      items.push(nextPayload);
+      writeCollection(key, items);
+      return clone(nextPayload);
+    },
+    update: async (payload) => {
+      const items = readCollection(key);
+      const index = findIndex(items, getIdObject(payload));
+      if (index < 0) {
+        throw new Error(`Cannot update missing ${key} record.`);
+      }
+      items[index] = { ...items[index], ...clone(payload) };
+      writeCollection(key, items);
+      return clone(items[index]);
+    },
+    delete: async (id) => {
+      const items = readCollection(key);
+      const index = findIndex(items, id);
+      if (index >= 0) {
+        items.splice(index, 1);
+        writeCollection(key, items);
+      }
+      return true;
+    }
+  };
 };
 
-export const feedbackAPI = {
-  getAll: () => api.get('/feedback'),
-  getById: (id) => api.get(`/feedback/${id}`),
-  search: (condition) => api.post('/feedback/search', condition),
-  create: (feedback) => api.post('/feedback', feedback),
-  update: (feedback) => api.put('/feedback', feedback),
-  delete: (id) => api.delete(`/feedback/${id}`)
+const donorDemoApi = createDemoEntityApi('donors');
+const giftDemoApi = createDemoEntityApi('gifts');
+const inventoryDemoApi = createDemoEntityApi('inventory');
+const feedbackDemoApi = createDemoEntityApi('feedback');
+const supplierDemoApi = createDemoEntityApi('suppliers');
+const receivableDemoApi = createDemoEntityApi('receivables');
+const taxReceiptDemoApi = createDemoEntityApi('tax-receipts');
+const eventDemoApi = createDemoEntityApi('events');
+const eventStaffDemoApi = createDemoEntityApi('event-staff');
+const staffDemoApi = createDemoEntityApi('staff');
+const staffSupplierWorkDemoApi = createDemoEntityApi('staff-supplier-work');
+const payableDemoApi = createDemoEntityApi('payables');
+
+staffSupplierWorkDemoApi.deleteByStaffId = async (staffId) => {
+  const items = readCollection('staff-supplier-work').filter((item) => String(item.staffId) !== String(staffId));
+  writeCollection('staff-supplier-work', items);
+  return true;
 };
 
-export const supplierAPI = {
-  getAll: () => api.get('/suppliers'),
-  getById: (id) => api.get(`/suppliers/${id}`),
-  search: (condition) => api.post('/suppliers/search', condition),
-  create: (supplier) => api.post('/suppliers', supplier),
-  update: (supplier) => api.put('/suppliers', supplier),
-  delete: (id) => api.delete(`/suppliers/${id}`)
-};
+const createEntityApi = (path) => ({
+  getAll: () => api.get(`/${path}`),
+  getById: (id) => api.get(`/${path}/${id}`),
+  search: (condition) => api.post(`/${path}/search`, condition),
+  create: (payload) => api.post(`/${path}`, payload),
+  update: (payload) => api.put(`/${path}`, payload),
+  delete: (id) => api.delete(`/${path}/${id}`)
+});
 
-export const receivableAPI = {
-  getAll: () => api.get('/receivables'),
-  getById: (id) => api.get(`/receivables/${id}`),
-  search: (condition) => api.post('/receivables/search', condition),
-  create: (receivable) => api.post('/receivables', receivable),
-  update: (receivable) => api.put('/receivables', receivable),
-  delete: (id) => api.delete(`/receivables/${id}`)
-};
+const createCompositeEntityApi = (path, idToPath) => ({
+  getAll: () => api.get(`/${path}`),
+  getById: (ids) => api.get(`/${path}/${idToPath(ids)}`),
+  search: (condition) => api.post(`/${path}/search`, condition),
+  create: (payload) => api.post(`/${path}`, payload),
+  update: (payload) => api.put(`/${path}`, payload),
+  delete: (ids) => api.delete(`/${path}/${idToPath(ids)}`)
+});
 
-export const taxReceiptAPI = {
-  getAll: () => api.get('/tax-receipts'),
-  getById: (id) => api.get(`/tax-receipts/${id}`),
-  search: (condition) => api.post('/tax-receipts/search', condition),
-  create: (taxReceipt) => api.post('/tax-receipts', taxReceipt),
-  update: (taxReceipt) => api.put('/tax-receipts', taxReceipt),
-  delete: (id) => api.delete(`/tax-receipts/${id}`)
-};
+export const authAPI = useDemoApi
+  ? {
+      login: async (credentials) => credentials,
+      register: async (userData) => userData,
+      logout: async () => true
+    }
+  : {
+      login: (credentials) => api.post('/auth/login', credentials),
+      register: (userData) => api.post('/auth/register', userData),
+      logout: () => api.post('/auth/logout')
+    };
 
-export const eventAPI = {
-  getAll: () => api.get('/events'),
-  getById: (id) => api.get(`/events/${id}`),
-  search: (condition) => api.post('/events/search', condition),
-  create: (event) => api.post('/events', event),
-  update: (event) => api.put('/events', event),
-  delete: (id) => api.delete(`/events/${id}`)
-};
-
-export const eventStaffAPI = {
-  getAll: () => api.get('/event-staff'),
-  getById: (ids) => api.get(`/event-staff/${ids.eventId}/${ids.staffId}`),
-  search: (condition) => api.post('/event-staff/search', condition),
-  create: (eventStaff) => api.post('/event-staff', eventStaff),
-  update: (eventStaff) => api.put('/event-staff', eventStaff),
-  delete: (ids) => api.delete(`/event-staff/${ids.eventId}/${ids.staffId}`)
-};
-
-export const staffAPI = {
-  getAll: () => api.get('/staff'),
-  getById: (id) => api.get(`/staff/${id}`),
-  search: (condition) => api.post('/staff/search', condition),
-  create: (staff) => api.post('/staff', staff),
-  update: (staff) => api.put('/staff', staff),
-  delete: (id) => api.delete(`/staff/${id}`)
-};
-
-export const staffSupplierWorkAPI = {
-  getAll: () => api.get('/staff-supplier-work'),
-  getById: (ids) => api.get(`/staff-supplier-work/${ids.staffId}/${ids.supplierId}`),
-  search: (condition) => api.post('/staff-supplier-work/search', condition),
-  create: (staffSupplierWork) => api.post('/staff-supplier-work', staffSupplierWork),
-  delete: (ids) => api.delete(`/staff-supplier-work/${ids.staffId}/${ids.supplierId}`),
-  deleteByStaffId: (staffId) => api.delete(`/staff-supplier-work/staff/${staffId}`)
-};
-
-export const payableAPI = {
-  getAll: () => api.get('/payables'),
-  getById: (id) => api.get(`/payables/${id}`),
-  search: (condition) => api.post('/payables/search', condition),
-  create: (payable) => api.post('/payables', payable),
-  update: (payable) => api.put('/payables', payable),
-  delete: (id) => api.delete(`/payables/${id}`)
-};
+export const donorAPI = useDemoApi ? donorDemoApi : createEntityApi('donors');
+export const giftAPI = useDemoApi ? giftDemoApi : createEntityApi('gifts');
+export const inventoryAPI = useDemoApi ? inventoryDemoApi : createEntityApi('inventory');
+export const feedbackAPI = useDemoApi ? feedbackDemoApi : createEntityApi('feedback');
+export const supplierAPI = useDemoApi ? supplierDemoApi : createEntityApi('suppliers');
+export const receivableAPI = useDemoApi ? receivableDemoApi : createEntityApi('receivables');
+export const taxReceiptAPI = useDemoApi ? taxReceiptDemoApi : createEntityApi('tax-receipts');
+export const eventAPI = useDemoApi ? eventDemoApi : createEntityApi('events');
+export const eventStaffAPI = useDemoApi
+  ? eventStaffDemoApi
+  : createCompositeEntityApi('event-staff', (ids) => `${ids.eventId}/${ids.staffId}`);
+export const staffAPI = useDemoApi ? staffDemoApi : createEntityApi('staff');
+export const staffSupplierWorkAPI = useDemoApi
+  ? staffSupplierWorkDemoApi
+  : {
+      ...createCompositeEntityApi('staff-supplier-work', (ids) => `${ids.staffId}/${ids.supplierId}`),
+      deleteByStaffId: (staffId) => api.delete(`/staff-supplier-work/staff/${staffId}`)
+    };
+export const payableAPI = useDemoApi ? payableDemoApi : createEntityApi('payables');
 
 export const reportAPI = {
-  generate: (params) => api.post('/reports/generate', params),
-  export: (format, params) => api.post(`/reports/export/${format}`, params)
+  generate: async (params) => params,
+  export: async (_format, params) => params
 };
 
 export default api;
